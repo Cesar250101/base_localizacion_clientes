@@ -56,4 +56,32 @@
 
         </field>
     </record>
+
+    <!-- Botón OWL por fila: desactiva/activa la compañía con UPDATE SQL (solo administradores del sistema) -->
+    <record model="ir.ui.view" id="base_localizacion_clientes.view_company_tree_deactivate_inherit">
+        <field name="name">base.localizacion.clientes.view.company.tree.deactivate.inherit</field>
+        <field name="inherit_id" ref="base.view_company_tree" />
+        <field name="model">res.company</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <!-- `active` debe estar cargado: el widget lo lee para decir Activar/Desactivar -->
+                <field name="active" invisible="1"/>
+                <field name="id" widget="company_deactivate_button" string=" " groups="base.group_system"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- El core no define vista de búsqueda para res.company: sin filtro solo se listan las activas -->
+    <record model="ir.ui.view" id="base_localizacion_clientes.view_company_search">
+        <field name="name">base.localizacion.clientes.view.company.search</field>
+        <field name="model">res.company</field>
+        <field name="arch" type="xml">
+            <search string="Compañías">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="active_companies" string="Activas" domain="[('active', '=', True)]"/>
+                <filter name="inactive_companies" string="Desactivadas" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
 </odoo>

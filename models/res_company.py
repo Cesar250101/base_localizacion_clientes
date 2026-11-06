@@ -4,7 +4,7 @@ import logging
 from datetime import timedelta
 
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -200,6 +200,42 @@ class ResCompany(models.Model):
                 _logger.exception(
                     'MatchPoint: fallo sincronizando la compañía %s', company.name)
         return True
+
+    def _set_active_sql(self, active):
+        """UPDATE directo de ``res_company.active`` sobre la BD conectada.
+
+        Lo usan los métodos que invoca el widget OWL ``company_deactivate_button``
+        del listado de compañías. Se usa SQL a propósito para saltar
+        ``_check_active`` del core (que impide archivar la compañía por defecto
+        de usuarios activos), por eso queda restringido a administradores del
+        sistema.
+        """
+        self.ensure_one()
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(_('Solo los administradores del sistema pueden activar o desactivar compañías.'))
+        if not active and self.id == self.env.company.id:
+            raise UserError(_(
+                'No puede desactivar la compañía activa de su sesión. '
+                'Cambie a otra compañía y vuelva a intentarlo.'))
+        # self.env.cr es el cursor de la BD a la que está conectada la interfaz.
+        self.env.cr.execute(
+            "UPDATE res_company SET active = %s WHERE id = %s", (bool(active), self.id))
+        # El SQL se salta el ORM: invalidar el caché de campos y el ormcache.
+        self.env['res.company'].invalidate_model(['active'])
+        self.env.registry.clear_caches()
+        _logger.warning(
+            'Compañía %s (id %s) %s por SQL por el usuario %s (id %s)',
+            self.name, self.id, 'activada' if active else 'desactivada',
+            self.env.user.login, self.env.user.id)
+        return True
+
+    def action_desactivar_compania_sql(self):
+        """UPDATE res_company SET active = FALSE WHERE id = <id>."""
+        return self._set_active_sql(False)
+
+    def action_activar_compania_sql(self):
+        """UPDATE res_company SET active = TRUE WHERE id = <id>."""
+        return self._set_active_sql(True)
 
     @api.depends('integrar_gestioo','token_gestioo')
     def _compute_url_webhook_gestioo(self):

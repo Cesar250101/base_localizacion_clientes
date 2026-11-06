@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="base_localizacion_clientes.CompanyDeactivateButton" owl="1">
+        <button type="button" class="btn btn-link p-0" t-att-class="btnClass" t-on-click.stop="onClick">
+            <i class="fa" t-att-class="iconClass"/> <t t-esc="label"/>
+        </button>
+    </t>
+</templates>

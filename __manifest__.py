@@ -88,5 +88,9 @@
         'point_of_sale.assets': [
             'base_localizacion_clientes/static/src/js/pos_category_filter.js',
         ],
+        'web.assets_backend': [
+            'base_localizacion_clientes/static/src/js/company_deactivate_widget.js',
+            'base_localizacion_clientes/static/src/xml/company_deactivate_widget.xml',
+        ],
     },   
 }
