@@ -17,6 +17,46 @@
                     <field string="Pickings" name="stock_picking_count" widget="statinfo"/>
                 </button>
             </xpath>
+            <!-- Hidden but kept in the arch so its value is loaded and saved; the core
+                 'required' attrs are dropped so the hidden field never blocks saving. -->
+            <xpath expr="//field[@name='partner_invoice_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+                <attribute name="attrs">{}</attribute>
+            </xpath>
+            <xpath expr="//page[@name='parts']" position="before">
+                <page string="Ventas" name="sales"
+                      attrs="{'invisible': [('show_repair_sales', '=', False)]}">
+                    <field name="sales_currency_id" invisible="1"/>
+                    <field name="sales_line_ids"
+                           context="{'default_company_id': company_id}"
+                           attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}">
+                        <tree string="Ventas" editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="company_id" invisible="1" force_save="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="product_uom_category_id" invisible="1"/>
+                            <field name="invoiced" invisible="1"/>
+                            <field name="product_id"/>
+                            <field name="name" optional="show"/>
+                            <field name="product_uom_qty" string="Cantidad"/>
+                            <field name="product_uom" string="UdM" groups="uom.group_uom" optional="show"/>
+                            <field name="price_unit" string="Precio neto"/>
+                            <field name="tax_id" widget="many2many_tags" optional="show"/>
+                            <field name="price_subtotal" widget="monetary"/>
+                        </tree>
+                    </field>
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="sales_amount_untaxed" widget="monetary"/>
+                        <field name="sales_discount_percent"
+                               attrs="{'readonly': [('state', 'in', ['done', 'cancel'])]}"/>
+                        <field name="sales_discount_amount" widget="monetary"/>
+                        <field name="sales_amount_tax" widget="monetary"/>
+                        <field name="sales_amount_total" widget="monetary"
+                               class="oe_subtotal_footer_separator"/>
+                    </group>
+                    <div class="clearfix"/>
+                </page>
+            </xpath>
             <xpath expr="//field[@name='description']" position="attributes">
                 <attribute name="attrs">{'invisible': [('hide_repair_description', '=', True)]}</attribute>
             </xpath>
@@ -26,6 +66,7 @@
                 <field name="show_repair_fleet_vehicle" invisible="1"/>
                 <field name="show_patente" invisible="1"/>
                 <field name="show_repair_equipo" invisible="1"/>
+                <field name="show_repair_sales" invisible="1"/>
                 <field name="es_taller" invisible="1"/>
                 <label for="patente" attrs="{'invisible': [('show_patente', '=', False)]}"/>
                 <div class="o_row" attrs="{'invisible': [('show_patente', '=', False)]}">

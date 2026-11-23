@@ -4,7 +4,8 @@
         <xpath expr="//t[@t-call='web.external_layout']" position="replace">
             <t t-call="web.external_layout">
                 <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
-                <t t-set="currency" t-value="o.currency_id or o.company_id.currency_id"/>
+                <t t-set="report_sales_detail" t-value="o.show_repair_sales"/>
+                <t t-set="currency" t-value="o.sales_currency_id if report_sales_detail else (o.currency_id or o.company_id.currency_id)"/>
                 <div class="page repair-quotation">
                     <style>
                         /* El logo del layout estandar trae style="max-height:45px" inline,
@@ -246,7 +247,17 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <t t-if="o.operations">
+                            <t t-if="report_sales_detail">
+                                <tr class="section"><td t-att-colspan="repair_lines_colspan">Ventas</td></tr>
+                                <tr t-foreach="o.sales_line_ids" t-as="line">
+                                    <td><span t-field="line.name"/></td>
+                                    <td class="text-end"><span t-field="line.product_uom_qty"/></td>
+                                    <td class="text-end"><span t-field="line.product_uom"/></td>
+                                    <td t-if="not hide_repair_prices" class="text-end"><span t-field="line.price_unit" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                    <td t-if="not hide_repair_prices" class="text-end"><span t-field="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                                </tr>
+                            </t>
+                            <t t-if="not report_sales_detail and o.operations">
                                 <tr class="section"><td t-att-colspan="repair_lines_colspan">Repuestos</td></tr>
                                 <tr t-foreach="o.operations" t-as="line">
                                     <td><span t-field="line.name"/></td>
@@ -256,7 +267,7 @@
                                     <td t-if="not hide_repair_prices" class="text-end"><span t-field="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
                                 </tr>
                             </t>
-                            <t t-if="o.fees_lines">
+                            <t t-if="not report_sales_detail and o.fees_lines">
                                 <tr class="section"><td t-att-colspan="repair_lines_colspan">Operaciones</td></tr>
                                 <tr t-foreach="o.fees_lines" t-as="line">
                                     <td><span t-field="line.name"/></td>
@@ -271,9 +282,20 @@
 
                     <table class="totals" t-if="not hide_repair_prices">
                         <tbody>
-                            <tr><td><strong>Total Sin Impuestos</strong></td><td class="text-end"><span t-field="o.amount_untaxed" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
-                            <tr><td>Impuestos</td><td class="text-end"><span t-field="o.amount_tax" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
-                            <tr class="total"><td>Total</td><td class="text-end"><span t-field="o.amount_total" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                            <t t-if="report_sales_detail">
+                                <t t-if="o.sales_discount_percent">
+                                    <tr><td>Subtotal ventas</td><td class="text-end"><span t-field="o.sales_amount_untaxed" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                                    <tr><td>Descuento (<span t-field="o.sales_discount_percent"/> %)</td><td class="text-end"><span t-out="-o.sales_discount_amount" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                                </t>
+                                <tr><td><strong>Total Sin Impuestos</strong></td><td class="text-end"><span t-out="o.sales_amount_untaxed - o.sales_discount_amount" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                                <tr><td>Impuestos</td><td class="text-end"><span t-field="o.sales_amount_tax" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                                <tr class="total"><td>Total</td><td class="text-end"><span t-field="o.sales_amount_total" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                            </t>
+                            <t t-else="">
+                                <tr><td><strong>Total Sin Impuestos</strong></td><td class="text-end"><span t-field="o.amount_untaxed" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                                <tr><td>Impuestos</td><td class="text-end"><span t-field="o.amount_tax" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                                <tr class="total"><td>Total</td><td class="text-end"><span t-field="o.amount_total" t-options='{"widget": "monetary", "display_currency": currency}'/></td></tr>
+                            </t>
                         </tbody>
                     </table>
 

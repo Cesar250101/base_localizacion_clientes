@@ -17,19 +17,9 @@ class ProductProduct(models.Model):
                 record.tax_string = ' '
 
     sales_count_store = fields.Float(compute='_compute_sales_count_store', string='Sold', digits='Product Unit of Measure',store=True)
-    qty_available = fields.Float(
-        'Quantity On Hand', compute='_compute_quantities', search='_search_qty_available',
-        digits='Product Unit of Measure', compute_sudo=False,store=True,
-        help="Current quantity of products.\n"
-             "In a context with a single Stock Location, this includes "
-             "goods stored at this Location, or any of its children.\n"
-             "In a context with a single Warehouse, this includes "
-             "goods stored in the Stock Location of this Warehouse, or any "
-             "of its children.\n"
-             "stored in the Stock Location of the Warehouse of this Shop, "
-             "or any of its children.\n"
-             "Otherwise, this includes goods stored in any Stock Location "
-             "with 'internal' type.")
+    # qty_available ya no se redefine con store=True: el compute del core solo depende
+    # de los movimientos (no de los quants), por lo que una columna almacenada quedaba
+    # desfasada del stock real ("A mano" = 0 con recepciones validadas).
     gestioo_id = fields.Char(string='GestiOO ID', help='ID del producto en GestiOO')
             
     @api.depends('sales_count')

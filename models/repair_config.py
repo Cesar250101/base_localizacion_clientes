@@ -34,6 +34,13 @@ class RepairConfig(models.Model):
         string='Integrar equipo del cliente',
         help='Permite asociar un equipo del cliente a las órdenes de reparación.',
     )
+    invoice_sales_detail = fields.Boolean(
+        string='Facturar detalle de ventas (servicios)',
+        default=False,
+        help='Aplica a todas las reparaciones pendientes de facturar de esta '
+             'compañía. La factura usa las líneas de Ventas con su descuento '
+             'en lugar de repuestos y operaciones.',
+    )
     terms_conditions = fields.Html(
         string='Términos y condiciones',
     )

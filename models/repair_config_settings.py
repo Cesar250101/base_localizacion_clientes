@@ -40,6 +40,11 @@ class RepairConfigSettings(models.TransientModel):
         related='repair_config_id.terms_conditions',
         readonly=False,
     )
+    invoice_sales_detail = fields.Boolean(
+        string='Facturar detalle de ventas (servicios)',
+        related='repair_config_id.invoice_sales_detail',
+        readonly=False,
+    )
 
     @api.depends('company_id')
     def _compute_repair_config_id(self):

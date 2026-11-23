@@ -20,7 +20,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '0.8',
+    'version': '0.11',
 
     # any module necessary for this one to work correctly
     'depends': ['base',
@@ -92,5 +92,8 @@
             'base_localizacion_clientes/static/src/js/company_deactivate_widget.js',
             'base_localizacion_clientes/static/src/xml/company_deactivate_widget.xml',
         ],
-    },   
+        'web.report_assets_common': [
+            'base_localizacion_clientes/static/src/css/report_footer.css',
+        ],
+    },
 }

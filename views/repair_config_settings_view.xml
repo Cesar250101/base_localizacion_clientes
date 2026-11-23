@@ -68,6 +68,20 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-12 col-lg-6 o_setting_box">
+                            <div class="o_setting_left_pane">
+                                <field name="invoice_sales_detail"/>
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <label for="invoice_sales_detail"/>
+                                <span class="fa fa-lg fa-building-o" title="Por compañía"
+                                      aria-label="Por compañía" role="img"/>
+                                <div class="text-muted">
+                                    Aplica a todas las reparaciones pendientes de facturar de esta compañía.
+                                    Factura las líneas de Ventas con su descuento en lugar de repuestos y operaciones.
+                                </div>
+                            </div>
+                        </div>
                         <div class="col-12 o_setting_box">
                             <div class="o_setting_right_pane">
                                 <label for="terms_conditions"/>

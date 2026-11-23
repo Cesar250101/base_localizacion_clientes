@@ -1,0 +1,14 @@
+/* Las notas de la orden (sale.order.note, bloque p[name=order_note]) y el pie
+   de la compania (report_footer) suelen pegarse como <pre> (datos bancarios).
+   Bootstrap le pone overflow:auto y, dentro del reporte, el navegador/wkhtmltopdf
+   dibuja una barra de scroll en el documento impreso. Se deja que el texto
+   fluya sin barras. */
+.page pre,
+.footer pre,
+p[name='order_note'] pre {
+    overflow: visible;
+    max-height: none;
+    margin-bottom: 0;
+    white-space: pre-wrap;
+    word-break: normal;
+}

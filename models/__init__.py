@@ -26,6 +26,7 @@ from . import purchase_order
 from . import repair_config
 from . import repair_equipo
 from . import repair_order
+from . import repair_sale_line
 from . import repair_config_settings
 from . import stock_picking
 from . import ir_ui_view
