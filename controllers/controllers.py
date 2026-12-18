@@ -45,7 +45,7 @@ class BaseLocalizacionClientes(http.Controller):
             if pending <= 0:
                 continue
             result.append({
-                'date': line.order_id.date_order.strftime('%Y-%m-%d') if line.order_id.date_order else '',
+                'date': line.order_id.date_order.strftime('%d/%m/%Y') if line.order_id.date_order else '',
                 'name': line.order_id.partner_ref or '',
                 'vendor': line.order_id.partner_id.display_name,
                 'order': line.order_id.name,
