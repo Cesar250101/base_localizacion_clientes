@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="base_localizacion_clientes.PurchasePendingReport" owl="1">
+    <div class="o_purchase_pending_report">
+      <div class="o_purchase_pending_header"><div><h1>Compras pendientes de recepción</h1><p>Órdenes confirmadas con saldo pendiente en inventario</p></div>
+        <button class="btn btn-success" t-on-click="exportExcel"><i class="fa fa-file-excel-o me-1"/> Exportar a Excel</button>
+      </div>
+      <div class="o_purchase_pending_filters">
+        <label>Desde<input type="date" t-on-change="(ev) => this.setFilter('date_from', ev)" t-att-value="state.filters.date_from"/></label>
+        <label>Hasta<input type="date" t-on-change="(ev) => this.setFilter('date_to', ev)" t-att-value="state.filters.date_to"/></label>
+        <label>Producto<select t-on-change="(ev) => this.setFilter('product_id', ev)"><option value="">Todos</option><option t-foreach="state.products" t-as="item" t-key="item.id" t-att-value="item.id" t-esc="item.display_name"/></select></label>
+        <label>Proveedor<select t-on-change="(ev) => this.setFilter('partner_id', ev)"><option value="">Todos</option><option t-foreach="state.partners" t-as="item" t-key="item.id" t-att-value="item.id" t-esc="item.display_name"/></select></label>
+        <label>Orden de compra<select t-on-change="(ev) => this.setFilter('order_id', ev)"><option value="">Todas</option><option t-foreach="state.orders" t-as="item" t-key="item.id" t-att-value="item.id" t-esc="item.name"/></select></label>
+        <label class="o_purchase_pending_confirmed"><input type="checkbox" t-att-checked="state.filters.confirmed_only" t-on-change="(ev) => this.setFilter('confirmed_only', ev)"/> Solo órdenes confirmadas</label>
+        <button class="btn btn-primary" t-on-click="applyFilters"><i class="fa fa-search me-1"/> Aplicar</button>
+      </div>
+      <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Fecha</th><th>Nombre</th><th>Proveedor</th><th>Nro. orden de compra</th><th>Producto</th><th>Nombre del producto</th><th class="text-end">Cantidad pedida</th><th class="text-end">Cantidad recibida</th><th class="text-end">Saldo por recibir</th></tr></thead>
+        <tbody><tr t-foreach="state.rows" t-as="row" t-key="row_index"><td t-esc="row.date"/><td t-esc="row.name"/><td t-esc="row.vendor"/><td t-esc="row.order"/><td t-esc="row.product"/><td t-esc="row.product_name"/><td class="text-end" t-esc="row.ordered"/><td class="text-end" t-esc="row.received"/><td class="text-end fw-bold" t-esc="row.pending"/></tr>
+          <tr t-if="!state.rows.length"><td colspan="9" class="text-center text-muted py-5">No hay cantidades pendientes para los filtros seleccionados.</td></tr>
+        </tbody></table></div>
+    </div>
+  </t>
+</templates>

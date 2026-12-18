@@ -1,0 +1,12 @@
+.o_purchase_pending_report { padding: 24px; background: #f8f9fb; min-height: 100%; }
+.o_purchase_pending_header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+.o_purchase_pending_header h1 { font-size:24px; margin:0 0 5px; color:#25324b; }
+.o_purchase_pending_header p { color:#718096; margin:0; }
+.o_purchase_pending_filters { display:grid; grid-template-columns:repeat(5,minmax(150px,1fr)) auto; gap:12px; align-items:end; padding:18px; margin-bottom:18px; background:white; border:1px solid #e7eaf0; border-radius:8px; }
+.o_purchase_pending_filters label { display:flex; flex-direction:column; gap:6px; color:#546176; font-size:12px; font-weight:600; }
+.o_purchase_pending_filters input,.o_purchase_pending_filters select { height:36px; padding:6px 9px; border:1px solid #d9dee8; border-radius:4px; background:white; color:#25324b; }
+.o_purchase_pending_filters .o_purchase_pending_confirmed { flex-direction:row; align-items:center; align-self:center; gap:8px; white-space:nowrap; }
+.o_purchase_pending_filters .o_purchase_pending_confirmed input { width:16px; height:16px; margin:0; }
+.o_purchase_pending_report table { background:white; border:1px solid #e7eaf0; }
+.o_purchase_pending_report th { white-space:nowrap; background:#f2f4f8; color:#536176; font-size:12px; }
+@media (max-width:1100px) { .o_purchase_pending_filters { grid-template-columns:repeat(2,minmax(140px,1fr)); } }

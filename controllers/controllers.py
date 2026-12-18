@@ -2,10 +2,82 @@
 from odoo import http
 from odoo.http import request
 import json
+import io
+from odoo import _
+from odoo.http import content_disposition
+try:
+    import openpyxl
+except ImportError:
+    openpyxl = None
 
 
 
 class BaseLocalizacionClientes(http.Controller):
+
+    @http.route('/base_localizacion_clientes/purchase_pending/data', type='json', auth='user')
+    def purchase_pending_data(self, date_from=None, date_to=None, product_id=None,
+                              partner_id=None, order_id=None, confirmed_only=True):
+        if isinstance(confirmed_only, str):
+            confirmed_only = confirmed_only.lower() in ('true', '1', 'yes')
+        domain = [
+            ('display_type', '=', False),
+            ('product_id', '!=', False),
+            ('product_id.type', '=', 'product'),
+            ('order_id.company_id', 'in', request.env.companies.ids),
+        ]
+        if confirmed_only:
+            domain.append(('state', 'in', ['purchase', 'done']))
+        if date_from:
+            domain.append(('order_id.date_order', '>=', date_from + ' 00:00:00'))
+        if date_to:
+            domain.append(('order_id.date_order', '<=', date_to + ' 23:59:59'))
+        if product_id:
+            domain.append(('product_id', '=', int(product_id)))
+        if partner_id:
+            domain.append(('order_id.partner_id', '=', int(partner_id)))
+        if order_id:
+            domain.append(('order_id', '=', int(order_id)))
+
+        lines = request.env['purchase.order.line'].search(domain, order='date_order desc, order_id desc, id')
+        result = []
+        for line in lines:
+            pending = line.product_qty - line.qty_received
+            if pending <= 0:
+                continue
+            result.append({
+                'date': line.order_id.date_order.strftime('%Y-%m-%d') if line.order_id.date_order else '',
+                'name': line.order_id.partner_ref or '',
+                'vendor': line.order_id.partner_id.display_name,
+                'order': line.order_id.name,
+                'product': line.product_id.default_code or '',
+                'product_name': line.product_id.display_name,
+                'ordered': line.product_qty,
+                'received': line.qty_received,
+                'pending': pending,
+            })
+        return result
+
+    @http.route('/base_localizacion_clientes/purchase_pending/export', type='http', auth='user')
+    def purchase_pending_export(self, date_from=None, date_to=None, product_id=None,
+                                partner_id=None, order_id=None, confirmed_only='true', **kwargs):
+        if not openpyxl:
+            return request.make_response(_('Para exportar instale openpyxl.'), status=500)
+        data = self.purchase_pending_data(date_from, date_to, product_id, partner_id, order_id,
+                                          confirmed_only=confirmed_only)
+        workbook = openpyxl.Workbook()
+        sheet = workbook.active
+        sheet.title = 'Pendientes de recepción'
+        sheet.append(['Fecha', 'Nombre', 'Proveedor', 'Nro. orden de compra', 'Producto',
+                      'Nombre del producto', 'Cantidad pedida', 'Cantidad recibida', 'Saldo por recibir'])
+        for row in data:
+            sheet.append([row['date'], row['name'], row['vendor'], row['order'], row['product'],
+                          row['product_name'], row['ordered'], row['received'], row['pending']])
+        output = io.BytesIO()
+        workbook.save(output)
+        return request.make_response(output.getvalue(), headers=[
+            ('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+            ('Content-Disposition', content_disposition('pendientes_recepcion.xlsx')),
+        ])
 
     @http.route('/base_localizacion_clientes/gestioo', auth='public', csrf=False)
     def process_order(self, token=None, **kw):

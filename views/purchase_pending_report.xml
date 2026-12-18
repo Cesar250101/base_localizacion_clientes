@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="action_purchase_pending_report" model="ir.actions.client">
+        <field name="name">Compras pendientes de recepción</field>
+        <field name="tag">base_localizacion_clientes.purchase_pending_report</field>
+    </record>
+    <menuitem id="menu_purchase_pending_report" name="Pendientes de recepción"
+              parent="purchase.purchase_report_main" action="action_purchase_pending_report"
+              sequence="35" groups="purchase.group_purchase_user"/>
+</odoo>

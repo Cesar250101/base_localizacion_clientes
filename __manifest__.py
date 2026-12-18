@@ -62,6 +62,7 @@
         'views/account_config_settings_view.xml',
         'views/account_group_views.xml',
         'views/menu_inherit.xml',
+        'views/purchase_pending_report.xml',
         'views/pos_config_view.xml',
         'views/repair_order.xml',
         'views/repair_config_settings_view.xml',
@@ -91,6 +92,9 @@
         'web.assets_backend': [
             'base_localizacion_clientes/static/src/js/company_deactivate_widget.js',
             'base_localizacion_clientes/static/src/xml/company_deactivate_widget.xml',
+            'base_localizacion_clientes/static/src/js/purchase_pending_report.js',
+            'base_localizacion_clientes/static/src/xml/purchase_pending_report.xml',
+            'base_localizacion_clientes/static/src/css/purchase_pending_report.css',
         ],
         'web.report_assets_common': [
             'base_localizacion_clientes/static/src/css/report_footer.css',
