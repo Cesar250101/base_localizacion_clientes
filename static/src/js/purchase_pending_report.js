@@ -1,13 +1,15 @@
 /** @odoo-module **/
 import { registry } from '@web/core/registry';
+import { DatePicker } from '@web/core/datepicker/datepicker';
 import { useService } from '@web/core/utils/hooks';
 import { Component, onWillStart, useState } from '@odoo/owl';
+
+const { DateTime } = luxon;
 
 class PurchasePendingReport extends Component {
     setup() {
         this.orm = useService('orm');
         this.rpc = useService('rpc');
-        this.notification = useService('notification');
         this.state = useState({ rows: [], products: [], partners: [], orders: [], filters: {
             date_from: '', date_to: '', product_id: '', partner_id: '', order_id: '', confirmed_only: true,
         }});
@@ -22,42 +24,25 @@ class PurchasePendingReport extends Component {
         });
     }
     async loadRows() {
-        const filters = this.getServerFilters();
-        if (!filters) return;
-        this.state.rows = await this.rpc('/base_localizacion_clientes/purchase_pending/data', filters);
+        this.state.rows = await this.rpc('/base_localizacion_clientes/purchase_pending/data', { ...this.state.filters });
     }
-    getServerFilters() {
-        const filters = { ...this.state.filters };
-        for (const field of ['date_from', 'date_to']) {
-            const value = filters[field];
-            if (!value) continue;
-            const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-            if (!match) {
-                this.notification.add('Ingresa las fechas con formato dd/mm/aaaa.', { type: 'warning' });
-                return null;
-            }
-            const [, day, month, year] = match;
-            const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-            if (parsed.getUTCFullYear() !== Number(year) || parsed.getUTCMonth() !== Number(month) - 1 || parsed.getUTCDate() !== Number(day)) {
-                this.notification.add('La fecha ingresada no es válida.', { type: 'warning' });
-                return null;
-            }
-            filters[field] = `${year}-${month}-${day}`;
-        }
-        return filters;
+    datePickerValue(field) {
+        return this.state.filters[field] ? DateTime.fromISO(this.state.filters[field]) : false;
+    }
+    setDateFromPicker(field, date) {
+        this.state.filters[field] = date ? date.toISODate() : '';
     }
     setFilter(field, ev) {
         this.state.filters[field] = ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value;
     }
     async applyFilters() { await this.loadRows(); }
     exportExcel() {
-        const filters = this.getServerFilters();
-        if (!filters) return;
-        const params = new URLSearchParams(Object.entries(filters)
+        const params = new URLSearchParams(Object.entries(this.state.filters)
             .filter(([key, value]) => key !== 'confirmed_only' && value !== ''));
         params.set('confirmed_only', String(this.state.filters.confirmed_only));
         window.location = `/base_localizacion_clientes/purchase_pending/export?${params}`;
     }
 }
+PurchasePendingReport.components = { DatePicker };
 PurchasePendingReport.template = 'base_localizacion_clientes.PurchasePendingReport';
 registry.category('actions').add('base_localizacion_clientes.purchase_pending_report', PurchasePendingReport);

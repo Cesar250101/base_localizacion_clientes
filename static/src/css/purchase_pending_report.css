@@ -4,6 +4,8 @@
 .o_purchase_pending_header p { color:#718096; margin:0; }
 .o_purchase_pending_filters { display:grid; grid-template-columns:minmax(100px,1fr) minmax(100px,1fr) minmax(125px,1.2fr) minmax(125px,1.2fr) minmax(145px,1.3fr) max-content max-content; gap:8px; align-items:end; padding:14px; margin-bottom:18px; background:white; border:1px solid #e7eaf0; border-radius:8px; overflow-x:auto; }
 .o_purchase_pending_filters label { display:flex; flex-direction:column; gap:6px; color:#546176; font-size:12px; font-weight:600; }
+.o_purchase_pending_filters .o_datepicker { width:100%; }
+.o_purchase_pending_filters .o_datepicker_input { width:100%; height:36px; }
 .o_purchase_pending_filters input,.o_purchase_pending_filters select { height:36px; padding:6px 9px; border:1px solid #d9dee8; border-radius:4px; background:white; color:#25324b; }
 .o_purchase_pending_filters .o_purchase_pending_confirmed { flex-direction:row; align-items:center; align-self:center; gap:8px; white-space:nowrap; }
 .o_purchase_pending_filters .o_purchase_pending_confirmed input { width:16px; height:16px; margin:0; }

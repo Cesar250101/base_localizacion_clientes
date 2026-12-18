@@ -6,8 +6,8 @@
         <button class="btn btn-success" t-on-click="exportExcel"><i class="fa fa-file-excel-o me-1"/> Exportar a Excel</button>
       </div>
       <div class="o_purchase_pending_filters">
-        <label>Desde<input type="text" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" t-on-change="(ev) => this.setFilter('date_from', ev)" t-att-value="state.filters.date_from"/></label>
-        <label>Hasta<input type="text" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" t-on-change="(ev) => this.setFilter('date_to', ev)" t-att-value="state.filters.date_to"/></label>
+        <label>Desde<DatePicker date="datePickerValue('date_from')" format="'dd/MM/yyyy'" placeholder="'dd/mm/aaaa'" onDateTimeChanged="(date) => this.setDateFromPicker('date_from', date)"/></label>
+        <label>Hasta<DatePicker date="datePickerValue('date_to')" format="'dd/MM/yyyy'" placeholder="'dd/mm/aaaa'" onDateTimeChanged="(date) => this.setDateFromPicker('date_to', date)"/></label>
         <label>Producto<select t-on-change="(ev) => this.setFilter('product_id', ev)"><option value="">Todos</option><option t-foreach="state.products" t-as="item" t-key="item.id" t-att-value="item.id" t-esc="item.display_name"/></select></label>
         <label>Proveedor<select t-on-change="(ev) => this.setFilter('partner_id', ev)"><option value="">Todos</option><option t-foreach="state.partners" t-as="item" t-key="item.id" t-att-value="item.id" t-esc="item.display_name"/></select></label>
         <label>Orden de compra<select t-on-change="(ev) => this.setFilter('order_id', ev)"><option value="">Todas</option><option t-foreach="state.orders" t-as="item" t-key="item.id" t-att-value="item.id" t-esc="item.name"/></select></label>
