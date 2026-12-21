@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_import_journal_entries_wizard_form" model="ir.ui.view">
+        <field name="name">import.journal.entries.wizard.form</field>
+        <field name="model">import.journal.entries.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importar asientos contables">
+                <field name="state" invisible="1"/>
+                <field name="filename" invisible="1"/>
+                <field name="template_filename" invisible="1"/>
+                <field name="error_filename" invisible="1"/>
+                <field name="posted" invisible="1"/>
+                <div class="text-muted mb-3">
+                    Importa asientos contables desde Excel: descarga la plantilla, complétala
+                    y súbela. Si hay errores no se crea nada.
+                </div>
+                <div class="row">
+                    <div class="col-12 col-lg-6 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-header bg-white d-flex align-items-center">
+                                <span class="badge rounded-pill text-bg-primary bg-primary me-2 mr-2">1</span>
+                                <strong>Plantilla y diario</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="company_id" class="text-muted small text-uppercase mb-0"/>
+                                    <div><field name="company_id" options="{'no_open': True}" class="fw-bold font-weight-bold"/></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="journal_id" class="text-muted small text-uppercase mb-0"/>
+                                    <div><field name="journal_id" options="{'no_create': True, 'no_open': True}"
+                                                placeholder="Selecciona un diario..."
+                                                attrs="{'readonly': [('state', '=', 'done')]}"/></div>
+                                </div>
+                                <button name="action_download_template" type="object"
+                                        icon="fa-download" class="btn btn-outline-primary w-100"
+                                        string="Descargar plantilla Excel"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6 mb-3">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-header bg-white d-flex align-items-center">
+                                <span class="badge rounded-pill text-bg-primary bg-primary me-2 mr-2">2</span>
+                                <strong>Archivo</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="file" class="text-muted small text-uppercase mb-0"/>
+                                    <div><field name="file" filename="filename"
+                                                attrs="{'readonly': [('state', '=', 'done')]}"/></div>
+                                </div>
+                                <div class="d-flex align-items-start">
+                                    <field name="post_after_import" class="oe_inline mr-2 me-2"
+                                           attrs="{'readonly': [('state', '=', 'done')]}"/>
+                                    <div>
+                                        <label for="post_after_import" class="mb-0 font-weight-bold fw-bold"/>
+                                        <div class="text-muted small">Si no la marcas, los asientos quedan en borrador.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-success" role="status" attrs="{'invisible': [('state', '!=', 'done')]}">
+                    <p>
+                        <field name="entries_created" class="oe_inline"/> asientos /
+                        <field name="items_created" class="oe_inline"/> líneas creados
+                        (<span attrs="{'invisible': [('posted', '=', False)]}">publicados</span><span
+                            attrs="{'invisible': [('posted', '=', True)]}">en borrador</span>).
+                    </p>
+                    <p>
+                        Contactos creados: <field name="contacts_created" class="oe_inline"/> ·
+                        contactos hechos visibles en la compañía: <field name="contacts_linked" class="oe_inline"/>
+                    </p>
+                </div>
+                <div class="alert alert-danger" role="alert" attrs="{'invisible': [('state', '!=', 'error')]}">
+                    <p>
+                        No se creó ningún registro. Errores: <field name="error_count" class="oe_inline"/> ·
+                        advertencias: <field name="warning_count" class="oe_inline"/>
+                    </p>
+                </div>
+                <field name="line_ids" readonly="1"
+                       attrs="{'invisible': [('line_ids', '=', [])]}">
+                    <tree create="0" delete="0" edit="0"
+                          decoration-danger="severity == 'error'" decoration-warning="severity == 'warning'">
+                        <field name="severity"/>
+                        <field name="sheet_row"/>
+                        <field name="column"/>
+                        <field name="value"/>
+                        <field name="message"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button name="action_import" type="object" string="Importar" class="btn-primary"
+                            attrs="{'invisible': ['|', '|', ('state', '=', 'done'), ('file', '=', False), ('journal_id', '=', False)]}"
+                            data-hotkey="q"/>
+                    <button name="action_view_moves" type="object" string="Ver asientos" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'done')]}"/>
+                    <button name="action_download_errors" type="object" string="Descargar errores"
+                            class="btn-secondary" icon="fa-download"
+                            attrs="{'invisible': [('error_count', '=', 0)]}"/>
+                    <button string="Cerrar" class="btn-secondary" special="cancel" data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_journal_entries_wizard" model="ir.actions.act_window">
+        <field name="name">Importar asientos contables</field>
+        <field name="res_model">import.journal.entries.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_import_journal_entries"
+              name="Importar asientos contables"
+              parent="account.menu_finance_entries_accounting_miscellaneous"
+              action="action_import_journal_entries_wizard"
+              sequence="20"
+              groups="account.group_account_user"/>
+</odoo>

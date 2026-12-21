@@ -20,7 +20,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '0.11',
+    'version': '0.12',
 
     # any module necessary for this one to work correctly
     'depends': ['base',
@@ -74,7 +74,8 @@
         'views/pos_order.xml',
         'views/matchpoint_sync_wizard_views.xml',
         'report/report_saleorder_document.xml',
-        'views/product_template.xml'
+        'views/product_template.xml',
+        'views/import_journal_entries_wizard_views.xml',
 
     ],
     # only loaded in demonstration mode

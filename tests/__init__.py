@@ -6,3 +6,10 @@ from . import test_repair_sales_tab
 from . import test_repair_sales_invoice
 from . import test_repair_invoice_partner
 from . import test_repair_sales_report
+from . import test_import_je_parser
+from . import test_import_je_foundation
+from . import test_import_je_template
+from . import test_import_je_import
+from . import test_import_je_validation
+from . import test_import_je_partners
+from . import test_import_je_currency_analytic
