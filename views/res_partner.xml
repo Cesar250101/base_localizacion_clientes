@@ -19,20 +19,23 @@
           </record>
   </data>
 
-  <data noupdate="1">
+  <!-- El grupo de condiciones de pago va como hermano de "accounting_entries".
+       Dentro de el, Odoo 16 lo compila como OuterGroup y los campos de cuentas
+       pierden su etiqueta. Sin noupdate para que -u actualice la vista. -->
+  <data>
 
           <record id="base_localizacion_clientes.view_partner_property_form" model="ir.ui.view">
             <field name="name">base.localizacion.clientes.view.partner.property.form</field>
             <field name="model">res.partner</field>
             <field name="inherit_id" ref="account.view_partner_property_form"/>
             <field name="arch" type="xml">
-              <xpath expr="//field[@name='property_account_payable_id']" position="after">
-                <group string="condiciones de pago">
+              <xpath expr="//group[@name='accounting_entries']" position="after">
+                <group string="condiciones de pago" name="payment_terms">
                     <field string="Condicion de pago de Ventas" name="property_payment_term_id" options="{'no_open': True, 'no_create': True}"/>
                     <field string="Condicion de pago de Compras" name="property_supplier_payment_term_id" options="{'no_open': True, 'no_create': True}"/>
                 </group>
               </xpath>
-              
+
             </field>
           </record>
   </data>
