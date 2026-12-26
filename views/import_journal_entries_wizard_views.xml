@@ -93,7 +93,7 @@
                 </field>
                 <footer>
                     <button name="action_import" type="object" string="Importar" class="btn-primary"
-                            attrs="{'invisible': ['|', '|', ('state', '=', 'done'), ('file', '=', False), ('journal_id', '=', False)]}"
+                            attrs="{'invisible': [('state', '=', 'done')]}"
                             data-hotkey="q"/>
                     <button name="action_view_moves" type="object" string="Ver asientos" class="btn-primary"
                             attrs="{'invisible': [('state', '!=', 'done')]}"/>
