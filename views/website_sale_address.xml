@@ -6,4 +6,18 @@
             <attribute name="t-att-selected">s.id == (('state_id' in checkout and country and checkout['state_id'] != '' and int(checkout['state_id'])) or default_state_id)</attribute>
         </xpath>
     </template>
+
+    <!-- Chilean websites: fewer fields and tighter spacing. The inputs are
+         removed, not hidden, so saved values are never overwritten. -->
+    <template id="address_compact" inherit_id="website_sale.address">
+        <xpath expr="//div[@id='wrap']" position="attributes">
+            <attribute name="t-attf-class">#{compact_address and 'o_checkout_address_compact' or ''}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='website._display_partner_b2b_fields()']" position="attributes">
+            <attribute name="t-if">website._display_partner_b2b_fields() and not compact_address</attribute>
+        </xpath>
+        <xpath expr="//input[@name='street2']/.." position="attributes">
+            <attribute name="t-if">not compact_address</attribute>
+        </xpath>
+    </template>
 </odoo>

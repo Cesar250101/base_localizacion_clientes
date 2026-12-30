@@ -56,3 +56,45 @@ class TestCheckoutAddressDefaults(HttpCase):
 
         self.assertEqual(country, [str(self.chile.id)])
         self.assertEqual(state, [str(self._region('05').id)])
+
+    def _address_document(self, chilean=True):
+        if not chilean:
+            self.env['website'].search([]).company_id.partner_id.country_id = self.env.ref('base.ar')
+        self.env['website'].viewref('website_sale.address_b2b').active = True
+        self._open_address_form()
+        return html.fromstring(self.url_open('/shop/address').content)
+
+    def _count(self, document, name):
+        return len(document.xpath(f"//form//input[@name='{name}']"))
+
+    def test_chilean_form_is_compact(self):
+        document = self._address_document()
+
+        for name in ('company_name', 'vat', 'street2'):
+            self.assertEqual(self._count(document, name), 0, name)
+        for name in ('name', 'email', 'phone', 'street', 'city', 'zip'):
+            self.assertEqual(self._count(document, name), 1, name)
+        self.assertTrue(document.xpath("//div[contains(@class, 'o_checkout_address_compact')]"))
+
+    def test_other_countries_keep_the_full_form(self):
+        document = self._address_document(chilean=False)
+
+        for name in ('company_name', 'vat', 'street2'):
+            self.assertEqual(self._count(document, name), 1, name)
+        self.assertFalse(document.xpath("//div[contains(@class, 'o_checkout_address_compact')]"))
+
+    def test_zip_code_is_optional(self):
+        self.chile.zip_required = True
+        document = self._address_document()
+        token = document.xpath("//input[@name='csrf_token']/@value")[0]
+
+        response = self.url_open('/shop/address', data={
+            'csrf_token': token, 'submitted': '1', 'partner_id': '-1',
+            'field_required': 'phone,name', 'use_same': '1',
+            'name': 'No zip customer', 'email': 'nozip@example.com',
+            'phone': '+56911111111', 'street': 'Alameda 1', 'city': 'Santiago',
+            'country_id': self.chile.id, 'state_id': self._region('13').id,
+        }, allow_redirects=False)
+
+        self.assertEqual(response.status_code, 303, 'the form was rejected')
+        self.assertTrue(self.env['res.partner'].search([('email', '=', 'nozip@example.com')]))

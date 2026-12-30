@@ -20,7 +20,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '0.13',
+    'version': '0.14',
 
     # any module necessary for this one to work correctly
     'depends': ['base',
@@ -88,6 +88,9 @@
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
     'assets': {
+        'web.assets_frontend': [
+            'base_localizacion_clientes/static/src/scss/checkout_address.scss',
+        ],
         'point_of_sale.assets': [
             'base_localizacion_clientes/static/src/js/pos_category_filter.js',
         ],
