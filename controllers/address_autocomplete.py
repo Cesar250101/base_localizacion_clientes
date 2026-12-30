@@ -126,8 +126,14 @@ class AutoCompleteControllerPlacesNew(AutoCompleteController):
         result = self._translate_google_to_standard(components)
         self._set_chilean_region(result, components)
 
-        if 'number' not in result:
+        is_chile = result.get('country') == request.env.ref('base.cl').id
+        number_missing = 'number' not in result
+        if number_missing:
             result['number'] = self._guess_number_from_input(address, result)
+        if is_chile:
+            # Chilean addresses are written "street number".
+            result['formatted_street_number'] = f'{result.get("street", "")} {result["number"]}'.strip()
+        elif number_missing:
             result['formatted_street_number'] = f'{result["number"]} {result.get("street", "")}'
         else:
             from_html = html2plaintext(html_address.split(',')[0])

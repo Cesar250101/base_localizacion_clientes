@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Falls back to default_state_id when the address has no region yet. -->
+    <template id="address_default_state" inherit_id="website_sale.address">
+        <xpath expr="//select[@name='state_id']//option[@t-att-value='s.id']" position="attributes">
+            <attribute name="t-att-selected">s.id == (('state_id' in checkout and country and checkout['state_id'] != '' and int(checkout['state_id'])) or default_state_id)</attribute>
+        </xpath>
+    </template>
+</odoo>

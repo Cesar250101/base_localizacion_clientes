@@ -113,3 +113,5 @@ The **working** pattern for this divergence is `report_saleorder_document_inheri
 ### Checkout address autocomplete (Google Places API New)
 
 [controllers/address_autocomplete.py](controllers/address_autocomplete.py) replaces the two Google calls of the core `website_sale_autocomplete` (legacy Places API, not enablable on new Google projects) and maps Chilean regions to the `res.country.state` codes 01-16. No dependency is declared: the override only applies where `website_sale_autocomplete` is installed. Suggestions are limited to the website company's country. The Google project of the website key needs **Places API (New)** enabled, and the key must not be restricted by HTTP referrer (the call is made by the server). Tests: `tests/test_address_autocomplete.py` (Google is mocked).
+
+On websites of a Chilean company the checkout form preselects Chile and the Metropolitana region when the address has none ([controllers/checkout_defaults.py](controllers/checkout_defaults.py), [views/website_sale_address.xml](views/website_sale_address.xml)). Saved values are never replaced. Tests: `tests/test_checkout_address_defaults.py`.

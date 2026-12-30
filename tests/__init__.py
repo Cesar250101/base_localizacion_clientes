@@ -14,3 +14,4 @@ from . import test_import_je_validation
 from . import test_import_je_partners
 from . import test_import_je_currency_analytic
 from . import test_address_autocomplete
+from . import test_checkout_address_defaults

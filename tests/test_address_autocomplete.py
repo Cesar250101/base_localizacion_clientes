@@ -107,3 +107,18 @@ class TestAddressAutocomplete(HttpCase):
         self.assertEqual(result['state'], region.id)
         self.assertEqual(get.call_args.args[0], 'https://places.googleapis.com/v1/places/abc')
         self.assertIn('addressComponents', get.call_args.kwargs['headers']['X-Goog-FieldMask'])
+
+    def test_chilean_street_goes_before_the_number(self):
+        payload = {
+            'adrFormatAddress': '<span class="street-address">General Mackenna</span>, Santiago',
+            'addressComponents': [
+                _component('route', 'General Mackenna'),
+                _component('locality', 'Santiago'),
+                _component('country', 'Chile', 'CL'),
+            ],
+        }
+        with patch(MODULE + '.requests.get', return_value=FakeResponse(payload)):
+            result = self._call('/autocomplete/address_full', {
+                'address': '1555 General Mackenna, Santiago', 'google_place_id': 'abc'})
+
+        self.assertEqual(result['formatted_street_number'], 'General Mackenna 1555')
